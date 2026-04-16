@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✿ Dreamy Photobooth ✿</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink:       #FF85A1;
+            --pink-light: #FFB3C6;
+            --pink-pale:  #FFE0EA;
+            --peach:      #FFCBA4;
+            --lavender:   #C9B8FF;
+            --mint:       #A8F0D8;
+            --sky:        #A8D8F0;
+            --yellow:     #FFE66D;
+            --cream:      #FFF8F0;
+            --white:      #FFFFFF;
+            --text-dark:  #5C3D6E;
+            --text-mid:   #8B6CA0;
+            --text-soft:  #C4A8D4;
+            --shadow-pink: rgba(255,133,161,0.3);
+            --shadow-dark: rgba(92,61,110,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FFE0EA 0%, #F0E4FF 40%, #E0F0FF 70%, #E0FFF5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 16px 60px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating deco blobs */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, #FFB3C6, #C9B8FF);
+            top: -100px; left: -100px;
+            animation: floatBlob 8s ease-in-out infinite;
+        }
+        body::after {
+            width: 350px; height: 350px;
+            background: radial-gradient(circle, #A8F0D8, #A8D8F0);
+            bottom: -80px; right: -80px;
+            animation: floatBlob 10s ease-in-out infinite reverse;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, 20px) scale(1.05); }
+        }
+
+        /* Scattered star deco */
+        .stars {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 0;
+            overflow: hidden;
+        }
+        .stars span {
+            position: absolute;
+            font-size: 1.2rem;
+            opacity: 0.5;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50%       { opacity: 0.8; transform: scale(1.3); }
+        }
+
+        /* ─── MAIN CARD ─── */
+        .booth {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 3px solid rgba(255,179,198,0.5);
+            box-shadow:
+                0 10px 40px rgba(255,133,161,0.2),
+                0 2px 8px rgba(201,184,255,0.2),
+                inset 0 1px 0 rgba(255,255,255,0.9);
+            padding: 32px 28px;
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--pink), var(--lavender));
+            color: #fff;
+            font-family: 'Baloo 2', cursive;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 12px var(--shadow-pink);
+        }
+        .title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--pink) 0%, var(--lavender) 60%, var(--sky) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: var(--text-mid);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        /* ─── CAMERA CARD ─── */
+        .camera-card {
+            background: linear-gradient(160deg, #fff5f8, #f5f0ff);
+            border: 2px solid rgba(255,179,198,0.4);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 20px rgba(255,133,161,0.1);
+        }
+
+        /* ─── VIEWFINDER ─── */
+        .viewfinder {
+            position: relative;
+            width: 100%;
+            height: 290px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            background: linear-gradient(135deg, #f0e4ff, #ffe0ea);
+            box-shadow:
+                0 6px 24px rgba(201,184,255,0.25),
+                inset 0 0 0 3px rgba(255,255,255,0.6);
+        }
+        #video {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+        #canvas { display: none; }
+
+        /* Corner brackets */
+        .vf-corners {
+            position: absolute; inset: 0;
+            pointer-events: none;
+            border-radius: 20px;
+        }
+        .vf-corners::before, .vf-corners::after,
+        .vf-corners span::before, .vf-corners span::after {
+            content: '';
+            position: absolute;
+            width: 24px; height: 24px;
+            border-color: var(--pink);
+            border-style: solid;
+        }
+        .vf-corners::before   { top: 10px;    left: 10px;  border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+        .vf-corners::after    { top: 10px;    right: 10px; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+        .vf-corners span::before { bottom: 10px; left: 10px;  border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+        .vf-corners span::after  { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+        .vf-idle {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .vf-idle-icon { font-size: 3.5rem; animation: bounce 2s ease-in-out infinite; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+        .vf-idle-text { color: var(--text-mid); font-weight: 700; font-size: 0.9rem; }
+
+        /* ─── FILTERS ─── */
+        .filters-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            margin-bottom: 8px;
+        }
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .filter-btn {
+            background: #fff;
+            color: var(--text-mid);
+            border: 2px solid rgba(255,179,198,0.5);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover {
+            border-color: var(--pink);
+            color: var(--pink);
+            transform: translateY(-1px);
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--pink), var(--lavender));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 12px var(--shadow-pink);
+            transform: translateY(-2px);
+        }
+
+        /* ─── CONTROLS ─── */
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 50px;
+            padding: 12px 26px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: rgba(255,255,255,0.2);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .btn:hover::after { opacity: 1; }
+        .btn:active { transform: scale(0.96) !important; }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--lavender), var(--sky));
+            color: var(--text-dark);
+            box-shadow: 0 5px 18px rgba(201,184,255,0.45);
+        }
+        .btn-start:hover { transform: translateY(-3px) scale(1.04); }
+
+        .btn-capture {
+            background: linear-gradient(135deg, var(--pink), #FF5F7E);
+            color: #fff;
+            font-size: 1.05rem;
+            padding: 14px 34px;
+            box-shadow: 0 6px 22px var(--shadow-pink);
+            animation: heartbeat 2.2s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14%       { transform: scale(1.07); }
+            28%       { transform: scale(1); }
+            42%       { transform: scale(1.04); }
+        }
+        .btn-capture:hover { animation: none; transform: translateY(-3px) scale(1.06); }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #ffe0ea, #f5f0ff);
+            color: var(--text-mid);
+            border: 2px solid rgba(255,179,198,0.5);
+            box-shadow: 0 3px 10px var(--shadow-dark);
+        }
+        .btn-stop:hover { transform: translateY(-2px); }
+
+        /* ─── GALLERY ─── */
+        .gallery-card {
+            background: linear-gradient(160deg, #fff0f5, #f8f0ff);
+            border: 2px solid rgba(201,184,255,0.35);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(201,184,255,0.1);
+        }
+        .gallery-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .gallery-title {
+            font-family: 'Baloo 2', cursive;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .gallery-count {
+            background: linear-gradient(135deg, var(--lavender), var(--pink));
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .photos-grid::-webkit-scrollbar { width: 4px; }
+        .photos-grid::-webkit-scrollbar-thumb { background: var(--pink-light); border-radius: 10px; }
+
+        .empty-state {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 28px 20px;
+        }
+        .empty-icon { font-size: 2.8rem; margin-bottom: 8px; animation: bounce 2s ease-in-out infinite; }
+        .empty-text { color: var(--text-soft); font-weight: 700; font-size: 0.88rem; }
+
+        .photo-item {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px var(--shadow-dark);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            background: #fff;
+            border: 3px solid #fff;
+            animation: photoIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes photoIn {
+            from { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            to   { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .photo-item:nth-child(odd)  { transform: rotate(-1.5deg); }
+        .photo-item:nth-child(even) { transform: rotate(1.5deg);  }
+        .photo-item:hover { transform: rotate(0deg) scale(1.08) !important; z-index: 10; box-shadow: 0 8px 24px var(--shadow-pink); }
+
+        .photo-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 4px;
+            background: linear-gradient(135deg, #fff5f8, #f5f0ff);
+        }
+        .photo-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+            padding: 2px;
+        }
+        .photo-actions button:hover { transform: scale(1.3); }
+
+        /* ─── FILTERS ─── */
+        .filter-sepia   { filter: sepia(100%) contrast(120%) brightness(120%); }
+        .filter-vintage { filter: sepia(50%) contrast(110%) brightness(110%) hue-rotate(15deg); }
+        .filter-bw      { filter: grayscale(100%) contrast(130%); }
+        .filter-warm    { filter: sepia(30%) saturate(130%) hue-rotate(-10deg); }
+        .filter-cool    { filter: sepia(20%) hue-rotate(180deg) saturate(120%); }
+
+        /* ─── FLASH EFFECT ─── */
+        #flash-overlay {
+            position: fixed; inset: 0;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: opacity 0.05s;
+        }
+        #flash-overlay.active { opacity: 0.85; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 480px) {
+            .title { font-size: 2rem; }
+            .btn-capture { padding: 12px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Twinkling stars deco -->
+<div class="stars">
+    <span style="top:8%;left:5%;animation-delay:0s">✦</span>
+    <span style="top:15%;left:90%;animation-delay:0.8s">✿</span>
+    <span style="top:30%;left:2%;animation-delay:1.5s">⋆</span>
+    <span style="top:60%;left:95%;animation-delay:0.4s">✦</span>
+    <span style="top:75%;left:7%;animation-delay:2s">✿</span>
+    <span style="top:88%;left:85%;animation-delay:1s">⋆</span>
+    <span style="top:45%;left:92%;animation-delay:0.2s">✦</span>
+    <span style="top:5%;left:50%;animation-delay:1.8s">✿</span>
+</div>
+
+<div id="flash-overlay"></div>
+
+<div class="booth">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-badge">✿ aesthetic studio ✿</div>
+        <h1 class="title">dreamy booth</h1>
+        <p class="subtitle">capture your cutest moments 🌸</p>
+    </div>
+
+    <!-- Camera section -->
+    <div class="camera-card">
+        <div class="viewfinder">
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="canvas"></canvas>
+            <div class="vf-corners"><span></span></div>
+            <div class="vf-idle" id="vfIdle">
+                <div class="vf-idle-icon">📷</div>
+                <div class="vf-idle-text">tap "start camera" to begin!</div>
+            </div>
+        </div>
+
+        <p class="filters-label">✦ choose a filter</p>
+        <div class="filters">
+            <button class="filter-btn active" data-filter="none">🌟 Original</button>
+            <button class="filter-btn" data-filter="filter-sepia">🍯 Sepia</button>
+            <button class="filter-btn" data-filter="filter-vintage">🎞 Vintage</button>
+            <button class="filter-btn" data-filter="filter-bw">🖤 B&amp;W</button>
+            <button class="filter-btn" data-filter="filter-warm">🌸 Warm</button>
+            <button class="filter-btn" data-filter="filter-cool">🩵 Cool</button>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn btn-start">🌷 Start Camera</button>
+            <button id="captureBtn" class="btn btn-capture" style="display:none;">📸 Snap!</button>
+            <button id="stopBtn" class="btn btn-stop" style="display:none;">✕ Stop</button>
+        </div>
+    </div>
+
+    <!-- Gallery -->
+    <div class="gallery-card">
+        <div class="gallery-header">
+            <span>🎀</span>
+            <h3 class="gallery-title">your collection</h3>
+            <span class="gallery-count" id="galleryCount">0 photos</span>
+        </div>
+        <div id="photosGrid" class="photos-grid">
+            <div class="empty-state">
+                <div class="empty-icon">🌸</div>
+                <p class="empty-text">no memories yet…<br>start snapping! ✨</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const video       = document.getElementById('video');
+    const canvas      = document.getElementById('canvas');
+    const ctx         = canvas.getContext('2d');
+    const startBtn    = document.getElementById('startBtn');
+    const captureBtn  = document.getElementById('captureBtn');
+    const stopBtn     = document.getElementById('stopBtn');
+    const photosGrid  = document.getElementById('photosGrid');
+    const filterBtns  = document.querySelectorAll('.filter-btn');
+    const vfIdle      = document.getElementById('vfIdle');
+    const flashOverlay= document.getElementById('flash-overlay');
+    const galleryCount= document.getElementById('galleryCount');
+
+    let stream = null;
+    let currentFilter = 'none';
+    let photoCount = 0;
+    let photos = [];
+
+    // Filter buttons
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            video.className = currentFilter === 'none' ? '' : currentFilter;
+        });
+    });
+
+    // Start camera
+    startBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 1280 }, height: { ideal: 720 } }
+            });
+            video.srcObject = stream;
+            vfIdle.style.display = 'none';
+
+            startBtn.style.display   = 'none';
+            captureBtn.style.display = 'inline-block';
+            stopBtn.style.display    = 'inline-block';
+
+            video.className = currentFilter === 'none' ? '' : currentFilter;
+        } catch (err) {
+            alert('Camera access denied or unavailable. Please allow camera access and try again.');
+            console.error('Camera error:', err);
+        }
+    });
+
+    // Stop camera
+    stopBtn.addEventListener('click', () => {
+        if (stream) {
+            stream.getTracks().forEach(t => t.stop());
+            video.srcObject = null;
+            stream = null;
+        }
+        vfIdle.style.display = 'flex';
+        startBtn.style.display   = 'inline-block';
+        captureBtn.style.display = 'none';
+        stopBtn.style.display    = 'none';
+    });
+
+    // Capture photo
+    captureBtn.addEventListener('click', () => {
+        if (!stream) return;
+
+        // Flash effect
+        flashOverlay.classList.add('active');
+        setTimeout(() => flashOverlay.classList.remove('active'), 180);
+
+        // Capture
+        canvas.width  = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.filter = currentFilter !== 'none' ? getCanvasFilter(currentFilter) : 'none';
+        ctx.drawImage(video, 0, 0);
+
+        const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+        addPhotoToGallery(dataURL);
+    });
+
+    function getCanvasFilter(filterClass) {
+        switch (filterClass) {
+            case 'filter-sepia':   return 'sepia(100%) contrast(120%) brightness(120%)';
+            case 'filter-vintage': return 'sepia(50%) contrast(110%) brightness(110%) hue-rotate(15deg)';
+            case 'filter-bw':      return 'grayscale(100%) contrast(130%)';
+            case 'filter-warm':    return 'sepia(30%) saturate(130%) hue-rotate(-10deg)';
+            case 'filter-cool':    return 'sepia(20%) hue-rotate(180deg) saturate(120%)';
+            default:               return 'none';
+        }
+    }
+
+    function updateCount() {
+        galleryCount.textContent = `${photos.length} photo${photos.length !== 1 ? 's' : ''}`;
+    }
+
+    function addPhotoToGallery(dataURL) {
+        photoCount++;
+        const photo = { id: Date.now(), dataURL, timestamp: new Date().toLocaleString() };
+        photos.unshift(photo);
+
+        if (photoCount === 1) photosGrid.innerHTML = '';
+
+        const el = document.createElement('div');
+        el.className = 'photo-item';
+        el.dataset.id = photo.id;
+        el.innerHTML = `
+            <img src="${dataURL}" alt="Photo ${photoCount}">
+            <div class="photo-actions">
+                <button onclick="downloadPhoto('${dataURL}', ${photo.id})" title="Download">💾</button>
+                <button onclick="deletePhoto(${photo.id})" title="Delete">🗑️</button>
+            </div>`;
+        photosGrid.insertBefore(el, photosGrid.firstChild);
+
+        // Cap at 20
+        if (photos.length > 20) {
+            photos = photos.slice(0, 20);
+            const all = photosGrid.querySelectorAll('.photo-item');
+            if (all.length > 20) all[all.length - 1].remove();
+        }
+
+        updateCount();
+    }
+
+    function downloadPhoto(dataURL, photoId) {
+        const link = document.createElement('a');
+        link.href = dataURL;
+        link.download = `dreamy-photo-${photoId}.jpg`;
+        link.click();
+    }
+
+    function deletePhoto(photoId) {
+        photos = photos.filter(p => p.id !== photoId);
+        const el = photosGrid.querySelector(`[data-id="${photoId}"]`);
+        if (el) {
+            el.style.transform = 'scale(0) rotate(15deg)';
+            el.style.opacity = '0';
+            el.style.transition = 'all 0.25s ease';
+            setTimeout(() => el.remove(), 250);
+        }
+        if (photos.length === 0) {
+            photoCount = 0;
+            setTimeout(() => {
+                photosGrid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🌸</div>
+                        <p class="empty-text">no memories yet…<br>start snapping! ✨</p>
+                    </div>`;
+            }, 280);
+        }
+        updateCount();
+    }
+</script>
+</body>
+</html>
